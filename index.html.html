@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSC Virtual — Transatlantic &amp; Sun Flight Dispatch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --vtsc-navy: #0B2239;
+      --vtsc-blue: #0072CE;
+      --vtsc-sky: #00A8E8;
+      --vtsc-green: #168A1E;
+      --vtsc-green-hover: #127318;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0F223D;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    .hero-carousel {
+      position: relative;
+      min-height: 620px;
+      height: auto;
+      overflow: hidden;
+      background: #0B2239;
+    }
+
+    @media (min-width: 768px) {
+      .hero-carousel {
+        min-height: 490px;
+        height: 490px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-carousel {
+        min-height: 440px;
+        height: 440px;
+      }
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      opacity: 0;
+      pointer-events: none;
+      overflow-y: auto;
+      transition: opacity 0.45s ease;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .hero-bg-lake {
+      background:
+        linear-gradient(90deg, rgba(11, 34, 57, 0.72) 0%, rgba(11, 34, 57, 0.35) 55%, rgba(11, 34, 57, 0.55) 100%),
+        radial-gradient(circle at 25% 20%, #2C6E91 0%, #163A5F 45%, #0B2239 100%);
+    }
+
+    .hero-bg-a321 {
+      background:
+        linear-gradient(90deg, rgba(7, 23, 41, 0.86) 0%, rgba(7, 23, 41, 0.55) 55%, rgba(7, 23, 41, 0.25) 100%),
+        linear-gradient(135deg, #0B2239 0%, #005B9F 60%, #00A8E8 100%);
+    }
+
+    .hero-bg-join {
+      background:
+        linear-gradient(90deg, rgba(11, 34, 57, 0.85) 0%, rgba(11, 34, 57, 0.5) 60%, rgba(11, 34, 57, 0.3) 100%),
+        linear-gradient(135deg, #091B2E 0%, #114B7A 55%, #168A1E 140%);
+    }
+
+    .tab-btn.active {
+      background-color: #FFFFFF;
+      color: #0B2239;
+    }
+
+    .tab-btn:not(.active) {
+      background-color: #0072CE;
+      color: #FFFFFF;
+    }
+
+    .tab-btn:not(.active):hover {
+      background-color: #005FA8;
+    }
+
+    .barcode-stripes {
+      height: 44px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0B2239 0px, #0B2239 2px,
+        transparent 2px, transparent 4px,
+        #0B2239 4px, #0B2239 7px,
+        transparent 7px, transparent 9px,
+        #0B2239 9px, #0B2239 10px,
+        transparent 10px, transparent 13px
+      );
+    }
+
+    @media print {
+      @page { margin: 12mm; }
+      html, body {
+        background: #FFFFFF !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body * { visibility: hidden !important; }
+      #boarding-pass-modal {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        inset: auto !important;
+      }
+      #boarding-pass-printable,
+      #boarding-pass-printable * {
+        visibility: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #boarding-pass-printable {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Virtual Airline Disclaimer Banner -->
+  <div class="bg-[#0B2239] text-slate-100 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-center text-center">
+      <span>TSC Virtual is a virtual airline and has no association with Air Transat.</span>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <img
+          src="assets/vtsc-logo.png"
+          alt="TSC Virtual"
+          class="h-14 w-44 sm:w-52 object-contain object-left"
+          onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+        />
+        <span class="hidden items-center gap-2">
+          <svg class="w-8 h-8 text-[#00A8E8]" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 2L21.9 12.6L33 13.6L24.5 20.8L27.2 31.8L18 25.8L8.8 31.8L11.5 20.8L3 13.6L14.1 12.6L18 2Z" fill="currentColor" />
+          </svg>
+          <span class="text-2xl font-extrabold tracking-tight text-[#0B2239]">
+            TSC <span class="font-semibold text-[#0072CE]">Virtual</span>
+          </span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-[#0B2239]">
+        <a href="#search-section" class="hover:text-[#0072CE]">Flight Search</a>
+        <a href="#routes-section" class="hover:text-[#0072CE]">Destinations</a>
+        <a href="#fleet-section" class="hover:text-[#0072CE]">Fleet</a>
+        <a href="#radar-section" class="hover:text-[#0072CE]">Flight Status</a>
+        <a href="#airline-numbers-section" class="hover:text-[#0072CE]">Airline Numbers</a>
+        <a href="#pilot-signup-section" class="hover:text-[#0072CE]">Pilot Signup</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="#pilot-signup-section"
+          data-crew-portal-link
+          onclick="return handleCrewCentreClick(event)"
+          aria-disabled="true"
+          title="Crew Portal URL not configured yet"
+          class="px-3.5 py-2 rounded-full border border-[#0072CE] text-[#0072CE] text-xs sm:text-sm font-semibold hover:bg-sky-50"
+        >
+          Crew Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Slide Hero Carousel -->
+  <section
+    class="hero-carousel"
+    onmouseenter="pauseHeroAutoplay(true)"
+    onmouseleave="pauseHeroAutoplay(false)"
+  >
+    <!-- Slide 1: Summer Schedules & Route Cards -->
+    <div id="hero-slide-0" class="hero-slide active hero-bg-lake">
+      <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 py-5 pb-12 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
+        <div class="bg-white/95 backdrop-blur rounded-md shadow-lg p-4 sm:p-5 w-full lg:w-72 shrink-0">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0B2239] leading-snug">
+            Summer Schedules Now Available
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+            Sun and city destinations ready for dispatch.
+          </p>
+        </div>
+
+        <div class="w-full flex-1">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/95">Featured Sectors</span>
+            <button
+              type="button"
+              id="admin-edit-deals-btn"
+              onclick="openDealsEditor()"
+              class="hidden px-2.5 py-1 rounded bg-white text-[#0B2239] text-xs font-bold shadow hover:bg-slate-100"
+            >
+              Edit Route Cards
+            </button>
+          </div>
+          <div id="hero-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Airbus A321neo -->
+    <div id="hero-slide-1" class="hero-slide hero-bg-a321">
+      <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center">
+        <div class="max-w-xl text-white">
+          <p class="text-xs font-bold uppercase tracking-widest text-sky-300 mb-2">Aircraft Spotlight</p>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Airbus A321neo
+          </h2>
+          <p class="text-base sm:text-lg text-slate-100 mt-3 leading-relaxed">
+            Extended-range single-aisle operations linking Europe, Canada, and sun destinations with crisp TSC Virtual cabin service.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Join the Virtual Airline -->
+    <div id="hero-slide-2" class="hero-slide hero-bg-join">
+      <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center">
+        <div class="max-w-xl text-white">
+          <p class="text-xs font-bold uppercase tracking-widest text-emerald-300 mb-2">Flight Crew Recruitment</p>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Join TSC Virtual
+          </h2>
+          <p class="text-base sm:text-lg text-slate-100 mt-3 leading-relaxed">
+            Fly scheduled transatlantic rotations, seasonal charters, and community events across your favorite simulator.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href="#pilot-signup-section"
+              data-crew-portal-link
+              onclick="return handleCrewCentreClick(event)"
+              aria-disabled="true"
+              title="Crew Portal URL not configured yet"
+              class="px-5 py-2.5 rounded bg-[#168A1E] text-white font-bold text-sm hover:bg-[#127318]"
+            >
+              Apply Now
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prev / Next Arrows -->
+    <button
+      type="button"
+      onclick="prevHeroSlide()"
+      aria-label="Previous slide"
+      class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 text-[#0B2239] items-center justify-center shadow hover:bg-white"
+    >
+      &#8249;
+    </button>
+    <button
+      type="button"
+      onclick="nextHeroSlide()"
+      aria-label="Next slide"
+      class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 text-[#0B2239] items-center justify-center shadow hover:bg-white"
+    >
+      &#8250;
+    </button>
+
+    <!-- Slide Dots -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <button type="button" onclick="goToHeroSlide(0)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white" aria-label="Slide 1"></button>
+      <button type="button" onclick="goToHeroSlide(1)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white/45" aria-label="Slide 2"></button>
+      <button type="button" onclick="goToHeroSlide(2)" class="hero-dot w-2.5 h-2.5 rounded-full bg-white/45" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+  <!-- Search Engine & Tabs -->
+  <section id="search-section" class="max-w-7xl mx-auto px-4 sm:px-6 mt-0 relative z-20">
+    <div class="grid grid-cols-2 gap-0.5 rounded-t-md overflow-hidden">
+      <button type="button" id="tab-flight" onclick="switchMainTab('flight')" class="tab-btn active py-3 px-4 text-xs sm:text-sm font-bold text-center">
+        Flight Search
+      </button>
+      <div id="tab-manage-booking" aria-disabled="true" class="py-3 px-4 text-xs sm:text-sm font-bold text-center bg-[#0072CE] text-white/70 cursor-default select-none">
+        Manage Booking
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-b-md shadow-lg p-5 sm:p-6">
+      <div id="panel-flight">
+        <div class="flex flex-wrap items-center gap-6 mb-5 text-sm font-semibold text-[#0B2239]">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="tripType" value="roundtrip" checked onchange="toggleReturnDate()" class="accent-[#0072CE]" />
+            <span>Roundtrip</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="tripType" value="oneway" onchange="toggleReturnDate()" class="accent-[#0072CE]" />
+            <span>One way</span>
+          </label>
+        </div>
+
+        <form id="flight-search-form" onsubmit="handleFlightSearch(event)" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-5">
+              <label for="origin-select" class="block text-xs font-semibold text-slate-600 mb-1">From</label>
+              <select id="origin-select" onchange="updateDestinationOptions()" class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm font-medium bg-white focus:outline-none focus:border-[#0072CE]"></select>
+            </div>
+
+            <div class="md:col-span-1 flex justify-center">
+              <button
+                type="button"
+                onclick="swapAirports()"
+                title="Swap airports"
+                class="w-10 h-10 rounded-full border border-slate-300 text-[#0072CE] font-bold hover:bg-sky-50"
+              >
+                &#8644;
+              </button>
+            </div>
+
+            <div class="md:col-span-6">
+              <label for="destination-select" class="block text-xs font-semibold text-slate-600 mb-1">To</label>
+              <select id="destination-select" class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm font-medium bg-white focus:outline-none focus:border-[#0072CE]"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-3">
+              <label for="departure-date" class="block text-xs font-semibold text-slate-600 mb-1">Departure</label>
+              <input id="departure-date" type="date" required class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-[#0072CE]" />
+            </div>
+
+            <div id="return-date-wrapper" class="md:col-span-3">
+              <label for="return-date" class="block text-xs font-semibold text-slate-600 mb-1">Return</label>
+              <input id="return-date" type="date" class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-[#0072CE]" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="cabin-select" class="block text-xs font-semibold text-slate-600 mb-1">Cabin Class &amp; Crew</label>
+              <select id="cabin-select" class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0072CE]">
+                <option value="Economy Class · 1 Pilot">Economy Class · 1 Pilot</option>
+                <option value="Club Class · 1 Pilot">Club Class · 1 Pilot</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="promo-code" class="block text-xs font-semibold text-slate-600 mb-1">Promo code</label>
+              <input id="promo-code" type="text" placeholder="e.g. TSCWINTER" class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm uppercase focus:outline-none focus:border-[#0072CE]" />
+            </div>
+
+            <div class="md:col-span-2">
+              <button
+                type="submit"
+                class="w-full py-2.5 px-5 rounded-full bg-[#168A1E] hover:bg-[#127318] text-white font-bold text-sm shadow transition"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="flight-results" class="mt-6 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <h3 id="results-heading" class="text-lg font-bold text-[#0B2239]">Available Flights</h3>
+            <span id="promo-status-badge" class="text-xs font-semibold text-emerald-700"></span>
+          </div>
+          <div id="flight-results-list" class="mt-3 space-y-3"></div>
+        </div>
+      </div>
+
+      <div id="panel-status" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#0B2239]">Scheduled &amp; Active Flights</h3>
+            <p id="status-clock-label" class="text-xs text-slate-500">Local schedule evaluation</p>
+          </div>
+          <select id="dispatch-day-filter" onchange="renderRadar()" class="border border-slate-300 rounded px-2.5 py-1 text-xs font-semibold bg-white text-[#0B2239]">
+            <option value="TODAY">Today (Live)</option>
+            <option value="ALL">All Days</option>
+            <option value="SUN">Sunday</option>
+            <option value="MON">Monday</option>
+            <option value="TUE">Tuesday</option>
+            <option value="WED">Wednesday</option>
+            <option value="THU">Thursday</option>
+            <option value="FRI">Friday</option>
+            <option value="SAT">Saturday</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2 pr-4">Flight</th>
+                <th class="py-2 pr-4">Route</th>
+                <th class="py-2 pr-4">Aircraft</th>
+                <th class="py-2 pr-4">Departure</th>
+                <th class="py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="radar-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destinations Editorial Section -->
+  <section id="routes-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <h2 class="text-2xl font-extrabold text-[#0B2239]">
+      Direct flights to Canada with connections throughout Canada, Europe, Mexico &amp; the Caribbean
+    </h2>
+    <p class="text-sm font-semibold text-[#0B2239] mt-3">Fly with TSC Virtual</p>
+    <p class="text-sm text-slate-600 mt-1">Discover our year-round direct flights from:</p>
+    <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-[#0072CE] font-medium">
+      <li>&#10003; London Gatwick to Toronto</li>
+      <li>&#10003; Glasgow to Toronto</li>
+      <li>&#10003; Manchester to Toronto</li>
+      <li>&#10003; Montreal to Cancun</li>
+      <li>&#10003; Montreal to Paris CDG</li>
+      <li>&#10003; Quebec City to Paris CDG</li>
+    </ul>
+  </section>
+
+  <!-- Fleet Section -->
+  <section id="fleet-section" class="bg-slate-50 border-y border-slate-200 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0B2239]">TSC Virtual Fleet</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            41 active airframes across 4 sub-fleets with cabin configurations and tail numbers.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="fleet-filter-bar">
+          <button type="button" data-fleet-filter="ALL" onclick="filterFleet('ALL')" class="fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B2239] text-white">All (41)</button>
+          <button type="button" data-fleet-filter="Airbus A330-200" onclick="filterFleet('Airbus A330-200')" class="fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">A330-200 (13)</button>
+          <button type="button" data-fleet-filter="Airbus A330-300" onclick="filterFleet('Airbus A330-300')" class="fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">A330-300 (2)</button>
+          <button type="button" data-fleet-filter="Airbus A321-200" onclick="filterFleet('Airbus A321-200')" class="fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">A321-200 (7)</button>
+          <button type="button" data-fleet-filter="Airbus A321neo" onclick="filterFleet('Airbus A321neo')" class="fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">A321neo (19)</button>
+        </div>
+      </div>
+      <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- Radar Section -->
+  <section id="radar-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-2xl font-extrabold text-[#0B2239]">Live Dispatch Board</h2>
+        <p id="dispatch-board-meta" class="text-xs text-slate-500 mt-0.5">Evaluating scheduled rotations against local time.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-dispatch-filter="ALL" onclick="setDispatchStatusFilter('ALL')" class="dispatch-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B2239] text-white">All</button>
+        <button type="button" data-dispatch-filter="ACTIVE" onclick="setDispatchStatusFilter('ACTIVE')" class="dispatch-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">Boarding &amp; En Route</button>
+        <button type="button" data-dispatch-filter="SCHEDULED" onclick="setDispatchStatusFilter('SCHEDULED')" class="dispatch-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100">Scheduled</button>
+      </div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-md overflow-x-auto">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <th class="py-3 px-4">Flight</th>
+            <th class="py-3 px-4">Route</th>
+            <th class="py-3 px-4">Aircraft</th>
+            <th class="py-3 px-4">Dep / Arr (Local)</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Dispatch</th>
+          </tr>
+        </thead>
+        <tbody id="radar-section-body" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Airline Numbers Section -->
+  <section id="airline-numbers-section" class="bg-slate-50 border-t border-slate-200 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold text-[#0B2239]">Airline Numbers</h2>
+        <p class="text-sm text-slate-600 mt-1">Live network totals.</p>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-md p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#0072CE]">Pilots</p>
+          <p id="stat-pilots-count" class="text-3xl font-extrabold text-[#0B2239] mt-1">3</p>
+          <p class="text-xs text-slate-500 mt-1">Active flight crew roster</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-md p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#0072CE]">Flights Flown</p>
+          <p id="stat-flights-flown" class="text-3xl font-extrabold text-[#0B2239] mt-1">3</p>
+          <p class="text-xs text-slate-500 mt-1">Completed TSC Virtual sectors</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-md p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#0072CE]">Weekly Legs</p>
+          <p id="stat-weekly-legs" class="text-3xl font-extrabold text-[#0B2239] mt-1">0</p>
+          <p id="stat-hub-split" class="text-xs text-slate-500 mt-1">Canadian hubs, sun &amp; Europe</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-md p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#0072CE]">Active Airframes</p>
+          <p id="stat-fleet-count" class="text-3xl font-extrabold text-[#0B2239] mt-1">41</p>
+          <p id="stat-fleet-seats" class="text-xs text-slate-500 mt-1">A330 &amp; A321 families</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pilot Signup Section -->
+  <section id="pilot-signup-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <h2 class="text-2xl font-extrabold text-[#0B2239]">Pilot Signup</h2>
+    <p class="text-sm text-slate-600 mt-1 mb-6 max-w-3xl">
+      Fly scheduled transatlantic rotations, European city pairs, and seasonal sun charters across MSFS 2024, MSFS 2020, or X-Plane 12. Dispatch is self-paced with no mandatory monthly hour quotas.
+    </p>
+    <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 sm:p-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-md bg-slate-50 border border-slate-200">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#0072CE]">1. Submit Application</p>
+          <p class="text-xs text-slate-600 mt-1.5">Register on our crew portal entering the relevant information.</p>
+        </div>
+        <div class="p-4 rounded-md bg-slate-50 border border-slate-200">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#0072CE]">2. Book &amp; Dispatch</p>
+          <p class="text-xs text-slate-600 mt-1.5">Choose your flight and load your flight plan with Simbrief.</p>
+        </div>
+        <div class="p-4 rounded-md bg-slate-50 border border-slate-200">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#0072CE]">3. Fly &amp; File Pirep</p>
+          <p class="text-xs text-slate-600 mt-1.5">Complete the flight and your PIREP will be logged in our ACARS software.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-slate-200 flex justify-end">
+        <a
+          id="crew-portal-link"
+          href="#pilot-signup-section"
+          onclick="return handleCrewCentreClick(event)"
+          aria-disabled="true"
+          title="Crew Centre URL not configured yet"
+          class="px-5 py-2.5 rounded-full bg-[#168A1E] hover:bg-[#127318] text-white text-sm font-bold shadow transition"
+        >
+          Apply to Join
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#0B2239] text-slate-300 py-8 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>TSC Virtual — Independent flight simulation community site. Not affiliated with Air Transat.</p>
+      <div class="flex items-center gap-4">
+        <a
+          href="#pilot-signup-section"
+          data-crew-portal-link
+          onclick="return handleCrewCentreClick(event)"
+          aria-disabled="true"
+          title="Crew Centre URL not configured yet"
+          class="hover:text-white"
+        >
+          Join Crew
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-[#0B2239]">Passenger Check-In</h3>
+        <button type="button" onclick="closeModal('booking-modal')" class="text-slate-500 hover:text-slate-900 text-xl font-bold">&times;</button>
+      </div>
+      <form id="booking-form" onsubmit="confirmBooking(event)" class="mt-4 space-y-4">
+        <div id="selected-flight-summary" class="p-3 rounded bg-slate-50 border border-slate-200 text-sm"></div>
+        <div>
+          <label for="passenger-name" class="block text-xs font-semibold text-slate-600 mb-1">Passenger Name</label>
+          <input id="passenger-name" type="text" required placeholder="e.g. Alex Mercer" class="w-full border border-slate-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div class="p-3 rounded border border-slate-200 bg-slate-50 text-xs text-slate-600">
+          Your seat will be automatically assigned at check-in (Club Class: rows 1–3, Economy: rows 10–30).
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('booking-modal')" class="px-4 py-2 rounded border border-slate-300 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded bg-[#168A1E] hover:bg-[#127318] text-white text-sm font-bold">Check In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Boarding Pass Modal -->
+  <div id="boarding-pass-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl max-w-xl w-full p-6">
+      <div id="boarding-pass-printable" class="border border-slate-300 rounded-lg overflow-hidden">
+        <div class="bg-[#0B2239] text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-sky-300 font-semibold">TSC Virtual Boarding Pass</p>
+            <h3 id="bp-flight-code" class="text-xl font-extrabold">TSC123</h3>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-300">PNR</p>
+            <p id="bp-pnr" class="text-base font-bold">VTSC6A</p>
+          </div>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p id="bp-origin-code" class="text-3xl font-extrabold text-[#0B2239]">GLA</p>
+              <p id="bp-origin-name" class="text-xs text-slate-500">Glasgow</p>
+            </div>
+            <div class="text-center text-slate-400 font-semibold text-sm">&#9992;</div>
+            <div class="text-right">
+              <p id="bp-dest-code" class="text-3xl font-extrabold text-[#0B2239]">YYZ</p>
+              <p id="bp-dest-name" class="text-xs text-slate-500">Toronto</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-dashed border-slate-300 text-sm">
+            <div><p class="text-xs text-slate-500">Passenger</p><p id="bp-passenger" class="font-bold text-[#0B2239]">Alex Mercer</p></div>
+            <div><p class="text-xs text-slate-500">Seat</p><p id="bp-seat" class="font-bold text-[#0B2239]">14A</p></div>
+            <div><p class="text-xs text-slate-500">Date</p><p id="bp-date" class="font-bold text-[#0B2239]">2026-12-24</p></div>
+            <div><p class="text-xs text-slate-500">Fare</p><p id="bp-fare" class="font-bold text-emerald-700">v$420</p></div>
+          </div>
+          <div class="pt-3 border-t border-slate-200"><div class="barcode-stripes rounded"></div></div>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="downloadBoardingPassPng()" class="px-4 py-2 rounded bg-[#0072CE] text-white text-sm font-bold hover:bg-[#005FA8]">Download</button>
+        <button type="button" onclick="closeModal('boarding-pass-modal')" class="px-4 py-2 rounded border border-slate-300 text-sm font-semibold">Close</button>
+      </div>
+      <p id="bp-print-notice" class="hidden mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2.5">
+        Unable to export PNG in this browser context.
+      </p>
+    </div>
+  </div>
+
+  <!-- Admin Route Cards Editor Modal -->
+  <div id="deals-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-[#0B2239]">Edit Hero Route Cards</h3>
+        <button type="button" onclick="closeModal('deals-modal')" class="text-slate-500 text-xl font-bold">&times;</button>
+      </div>
+      <div id="deals-editor-list" class="mt-4 space-y-3"></div>
+      <div class="mt-5 flex items-center justify-between">
+        <button type="button" onclick="resetHeroDeals()" class="text-xs font-semibold text-red-600 hover:underline">Reset to Defaults</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('deals-modal')" class="px-4 py-2 rounded border border-slate-300 text-sm font-semibold">Cancel</button>
+          <button type="button" onclick="saveHeroDeals()" class="px-4 py-2 rounded bg-[#168A1E] text-white text-sm font-bold">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Modal -->
+  <div id="join-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-[#0B2239]">Join TSC Virtual Crew</h3>
+        <button type="button" onclick="closeModal('join-modal')" class="text-slate-500 hover:text-slate-900 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitJoinApplication(event)" class="mt-4 space-y-3">
+        <div>
+          <label for="join-name" class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input id="join-name" type="text" required placeholder="e.g. Jordan Taylor" class="w-full border border-slate-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="join-sim" class="block text-xs font-semibold text-slate-600 mb-1">Primary Simulator</label>
+          <select id="join-sim" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+            <option value="MSFS 2024">MSFS 2024</option>
+            <option value="MSFS 2020">MSFS 2020</option>
+            <option value="X-Plane 12">X-Plane 12</option>
+          </select>
+        </div>
+        <p id="join-feedback" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded p-2.5">
+          Application recorded locally. Welcome to TSC Virtual!
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('join-modal')" class="px-4 py-2 rounded border border-slate-300 text-sm font-semibold">Close</button>
+          <button type="submit" class="px-5 py-2 rounded bg-[#168A1E] hover:bg-[#127318] text-white text-sm font-bold">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const AIRPORTS = {
+      GLA: { code: 'GLA', icao: 'EGPF', city: 'Glasgow' },
+      LGW: { code: 'LGW', icao: 'EGKK', city: 'London Gatwick' },
+      MAN: { code: 'MAN', icao: 'EGCC', city: 'Manchester' },
+      BHX: { code: 'BHX', icao: 'EGBB', city: 'Birmingham' },
+      DUB: { code: 'DUB', icao: 'EIDW', city: 'Dublin' },
+      YYZ: { code: 'YYZ', icao: 'CYYZ', city: 'Toronto' },
+      YUL: { code: 'YUL', icao: 'CYUL', city: 'Montreal' },
+      YQB: { code: 'YQB', icao: 'CYQB', city: 'Quebec City' },
+      YYC: { code: 'YYC', icao: 'CYYC', city: 'Calgary' },
+      CUN: { code: 'CUN', icao: 'MMUN', city: 'Cancun' },
+      LPA: { code: 'LPA', icao: 'GCLP', city: 'Las Palmas' },
+      LYS: { code: 'LYS', icao: 'LFLL', city: 'Lyon' },
+      POP: { code: 'POP', icao: 'MDPP', city: 'Puerto Plata' },
+      PUJ: { code: 'PUJ', icao: 'MDPC', city: 'Punta Cana' },
+      LRM: { code: 'LRM', icao: 'MDCY', city: 'La Romana' },
+      CDG: { code: 'CDG', icao: 'LFPG', city: 'Paris CDG' },
+      NTE: { code: 'NTE', icao: 'LFRS', city: 'Nantes' },
+      MRS: { code: 'MRS', icao: 'LFML', city: 'Marseille' },
+      BOD: { code: 'BOD', icao: 'LFBD', city: 'Bordeaux' },
+      TLS: { code: 'TLS', icao: 'LFBO', city: 'Toulouse' },
+      NCE: { code: 'NCE', icao: 'LFMN', city: 'Nice' },
+      BCN: { code: 'BCN', icao: 'LEBL', city: 'Barcelona' },
+      MAD: { code: 'MAD', icao: 'LEMD', city: 'Madrid' },
+      VLC: { code: 'VLC', icao: 'LEVC', city: 'Valencia' },
+      AGP: { code: 'AGP', icao: 'LEMG', city: 'Malaga' },
+      MBJ: { code: 'MBJ', icao: 'MKJS', city: 'Montego Bay' },
+      LIM: { code: 'LIM', icao: 'SPJC', city: 'Lima' },
+      OPO: { code: 'OPO', icao: 'LPPR', city: 'Porto' },
+      LIS: { code: 'LIS', icao: 'LPPT', city: 'Lisbon' },
+      FAO: { code: 'FAO', icao: 'LPFR', city: 'Faro' },
+      AMS: { code: 'AMS', icao: 'EHAM', city: 'Amsterdam' },
+      ZAG: { code: 'ZAG', icao: 'LDZA', city: 'Zagreb' },
+      IST: { code: 'IST', icao: 'LTFM', city: 'Istanbul' },
+      ATH: { code: 'ATH', icao: 'LGAV', city: 'Athens' },
+      TIA: { code: 'TIA', icao: 'LATI', city: 'Tirana' },
+      FCO: { code: 'FCO', icao: 'LIRF', city: 'Rome' },
+      SUF: { code: 'SUF', icao: 'LICA', city: 'Lamezia Terme' },
+      LIR: { code: 'LIR', icao: 'MRLB', city: 'Liberia' },
+      SJO: { code: 'SJO', icao: 'MROC', city: 'San Jose' },
+      CTG: { code: 'CTG', icao: 'SKCG', city: 'Cartagena' },
+      SXM: { code: 'SXM', icao: 'TNCM', city: 'St Maarten' },
+      PTP: { code: 'PTP', icao: 'TFFR', city: 'Pointe-a-Pitre' },
+      FDF: { code: 'FDF', icao: 'TFFF', city: 'Fort-de-France' },
+      DSS: { code: 'DSS', icao: 'GOBD', city: 'Dakar' },
+      RAK: { code: 'RAK', icao: 'GMMX', city: 'Marrakech' },
+      AGA: { code: 'AGA', icao: 'GMAD', city: 'Agadir' },
+      BRU: { code: 'BRU', icao: 'EBBR', city: 'Brussels' },
+      BSL: { code: 'BSL', icao: 'LFSB', city: 'Basel' },
+      GVA: { code: 'GVA', icao: 'LSGG', city: 'Geneva' }
+    };
+
+    const AIRPORT_TZ_OFFSETS = {
+      CYQB: -4, CYYZ: -4, CYUL: -4, CYYC: -6, MMUN: -5, MDPP: -4, MDPC: -4, MDCY: -4,
+      MKJS: -5, SPJC: -5, MRLB: -6, MROC: -6, SKCG: -5, TNCM: -4, TFFR: -4, TFFF: -4,
+      LFPG: 2, LFRS: 2, LFML: 2, LFLL: 2, LFBD: 2, LFBO: 2, LFMN: 2, LEBL: 2, LEMD: 2,
+      LEVC: 2, LEMG: 2, GCLP: 1, LPPR: 1, LPPT: 1, LPFR: 1, EHAM: 2, LDZA: 2, LTFM: 3,
+      LGAV: 3, LATI: 2, LIRF: 2, LICA: 2, EIDW: 1, EGPF: 1, EGCC: 1, EGBB: 1, EGKK: 1,
+      GOBD: 0, GMMX: 1, GMAD: 1, EBBR: 2, LFSB: 2, LSGG: 2
+    };
+
+    const EQUIP_LABELS = {
+      A321: 'Airbus A321-200',
+      A21N: 'Airbus A321neo',
+      A21B: 'Airbus A321-200',
+      A332: 'Airbus A330-200',
+      A333: 'Airbus A330-300'
+    };
+
+    const SCHEDULE_FLIGHTS = [
+      { flight: 'TS652', dep: 'CYQB', depTime: '18:30', arr: 'MMUN', arrTime: '22:05', equip: 'A321', day: 'SUN', country: 'MEXICO' },
+      { flight: 'TS653', dep: 'MMUN', depTime: '23:15', arr: 'CYQB', arrTime: '04:40', equip: 'A321', day: 'SUN', country: 'MEXICO' },
+      { flight: 'TS646', dep: 'CYQB', depTime: '07:30', arr: 'MDPP', arrTime: '11:50', equip: 'A321', day: 'MON', country: 'DOMINICAN REPUBLIC' },
+      { flight: 'TS647', dep: 'MDPP', depTime: '13:10', arr: 'CYQB', arrTime: '17:30', equip: 'A321', day: 'MON', country: 'DOMINICAN REPUBLIC' },
+      { flight: 'TS610', dep: 'CYQB', depTime: '07:00', arr: 'MDPC', arrTime: '11:25', equip: 'A321', day: 'SUN', country: 'DOMINICAN REPUBLIC' },
+      { flight: 'TS611', dep: 'MDPC', depTime: '12:30', arr: 'CYQB', arrTime: '17:00', equip: 'A321', day: 'SUN', country: 'DOMINICAN REPUBLIC' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'SUN', country: 'FRANCE' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'MON', country: 'FRANCE' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'TUE', country: 'FRANCE' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'WED', country: 'FRANCE' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'FRI', country: 'FRANCE' },
+      { flight: 'TS116', dep: 'CYQB', depTime: '23:55', arr: 'LFPG', arrTime: '12:25', equip: 'A21N', day: 'SAT', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'SUN', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'MON', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'TUE', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'WED', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'THU', country: 'FRANCE' },
+      { flight: 'TS117', dep: 'LFPG', depTime: '14:05', arr: 'CYQB', arrTime: '15:25', equip: 'A21N', day: 'SAT', country: 'FRANCE' },
+      { flight: 'TS122', dep: 'CYYZ', depTime: '22:45', arr: 'EGKK', arrTime: '10:45', equip: 'A332', day: 'SUN', country: 'UNITED KINGDOM' },
+      { flight: 'TS123', dep: 'EGKK', depTime: '12:40', arr: 'CYYZ', arrTime: '15:40', equip: 'A332', day: 'SUN', country: 'UNITED KINGDOM' },
+      { flight: 'TS244', dep: 'CYYZ', depTime: '19:15', arr: 'EGPF', arrTime: '06:50', equip: 'A21N', day: 'MON', country: 'UNITED KINGDOM' },
+      { flight: 'TS245', dep: 'EGPF', depTime: '08:35', arr: 'CYYZ', arrTime: '11:00', equip: 'A21N', day: 'MON', country: 'UNITED KINGDOM' },
+      { flight: 'TS206', dep: 'CYYZ', depTime: '23:50', arr: 'EGCC', arrTime: '11:40', equip: 'A21N', day: 'TUE', country: 'UNITED KINGDOM' },
+      { flight: 'TS207', dep: 'EGCC', depTime: '13:25', arr: 'CYYZ', arrTime: '16:00', equip: 'A21N', day: 'TUE', country: 'UNITED KINGDOM' },
+      { flight: 'TS538', dep: 'CYUL', depTime: '07:05', arr: 'MMUN', arrTime: '10:35', equip: 'A321', day: 'SUN', country: 'MEXICO' },
+      { flight: 'TS539', dep: 'MMUN', depTime: '11:45', arr: 'CYYZ', arrTime: '17:00', equip: 'A321', day: 'SUN', country: 'MEXICO' },
+      { flight: 'TS770', dep: 'CYUL', depTime: '20:35', arr: 'CYYZ', arrTime: '22:00', equip: 'A21N', day: 'SUN', country: 'CANADA' },
+      { flight: 'TS571', dep: 'CYYZ', depTime: '18:00', arr: 'CYUL', arrTime: '19:20', equip: 'A21B', day: 'SUN', country: 'CANADA' }
+    ];
+
+    const DEFAULT_HERO_DEALS = [
+      { from: 'LGW', to: 'YYZ', fare: 'v$420', month: 'June' },
+      { from: 'GLA', to: 'YYZ', fare: 'v$410', month: 'July' },
+      { from: 'MAN', to: 'YYZ', fare: 'v$415', month: 'June' },
+      { from: 'YUL', to: 'CUN', fare: 'v$310', month: 'August' },
+      { from: 'YYZ', to: 'LPA', fare: 'v$460', month: 'July' },
+      { from: 'YQB', to: 'LYS', fare: 'v$445', month: 'August' }
+    ];
+
+    const FLEET_AIRCRAFT = [
+      { reg: 'C-GPTS', type: 'Airbus A330-200', config: 'C12Y333' },
+      { reg: 'C-GTSJ', type: 'Airbus A330-200', config: 'C12Y333' },
+      { reg: 'C-GTSR', type: 'Airbus A330-200', config: 'C12Y333' },
+      { reg: 'C-GTSZ', type: 'Airbus A330-200', config: 'C12Y333' },
+      { reg: 'C-GUBA', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBC', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBD', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBF', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBH', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBL', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUBT', type: 'Airbus A330-200', config: 'C12Y333' },
+      { reg: 'C-GUFU', type: 'Airbus A330-200', config: 'C12Y320' },
+      { reg: 'C-GUFZ', type: 'Airbus A330-200', config: 'C12Y321' },
+      { reg: 'C-GTSD', type: 'Airbus A330-300', config: 'C12Y334' },
+      { reg: 'C-GUBO', type: 'Airbus A330-300', config: 'C12Y353' },
+      { reg: 'C-FTXQ', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GEZD', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GEZJ', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GEZN', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GEZO', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GEZX', type: 'Airbus A321-200', config: 'Y199' },
+      { reg: 'C-GTCY', type: 'Airbus A321-200', config: 'Y198' },
+      { reg: 'C-GOIE', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIF', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIH', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIJ', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIK', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIM', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIO', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIP', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIR', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIS', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIW', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOIX', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOJC', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOJQ', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOKC', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOKE', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOKF', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOKG', type: 'Airbus A321neo', config: 'C12Y187' },
+      { reg: 'C-GOKH', type: 'Airbus A321neo', config: 'C12Y187' }
+    ];
+
+    const FLEET_META = {
+      'Airbus A330-200': { role: 'Transatlantic & Long-Haul', range: '7,250 nm' },
+      'Airbus A330-300': { role: 'High-Capacity Long-Haul', range: '6,350 nm' },
+      'Airbus A321-200': { role: 'Sun & Regional Network', range: '3,200 nm' },
+      'Airbus A321neo': { role: 'Extended-Range Narrowbody', range: '4,000 nm' }
+    };
+
+    let activeFleetFilter = 'ALL';
+    let activeDispatchStatusFilter = 'ALL';
+    const PILOT_CENTRE_URL = '';
+    const CREW_PORTAL_URL = '';
+
+    const STORAGE_KEYS = {
+      deals: 'vtsc_hero_deals_v1',
+      bookings: 'vtsc_bookings_v1'
+    };
+
+    let currentHeroSlide = 0;
+    let heroTimer = null;
+    let heroPaused = false;
+    let pendingFlight = null;
+    let selectedSeat = '14A';
+
+    function loadDeals() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.deals);
+        if (!raw) return [...DEFAULT_HERO_DEALS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length === 6 ? parsed : [...DEFAULT_HERO_DEALS];
+      } catch (err) {
+        return [...DEFAULT_HERO_DEALS];
+      }
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.bookings);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(list));
+      renderBookings();
+    }
+
+    function renderBookings() {
+      return loadBookings();
+    }
+
+    function isAdminMode() {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById('admin-edit-deals-btn');
+      if (btn) btn.classList.toggle('hidden', !isAdminMode());
+      const portalLinks = [
+        document.getElementById('crew-portal-link'),
+        ...document.querySelectorAll('[data-crew-portal-link]')
+      ].filter(Boolean);
+
+      portalLinks.forEach((portalLink) => {
+        if (CREW_PORTAL_URL) {
+          portalLink.href = CREW_PORTAL_URL;
+          portalLink.target = '_blank';
+          portalLink.rel = 'noopener noreferrer';
+          portalLink.removeAttribute('aria-disabled');
+          portalLink.removeAttribute('title');
+        } else {
+          portalLink.href = '#pilot-signup-section';
+          portalLink.removeAttribute('target');
+          portalLink.removeAttribute('rel');
+          portalLink.setAttribute('aria-disabled', 'true');
+          portalLink.title = 'Crew Centre URL not configured yet';
+        }
+      });
+    }
+
+    function startHeroAutoplay() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        if (!heroPaused) nextHeroSlide();
+      }, 6500);
+    }
+
+    function pauseHeroAutoplay(paused) {
+      heroPaused = Boolean(paused);
+    }
+
+    function goToHeroSlide(index) {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+      if (!slides.length) return;
+      currentHeroSlide = ((index % slides.length) + slides.length) % slides.length;
+      slides.forEach((slide, idx) => slide.classList.toggle('active', idx === currentHeroSlide));
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('bg-white', idx === currentHeroSlide);
+        dot.classList.toggle('bg-white/45', idx !== currentHeroSlide);
+      });
+    }
+
+    function nextHeroSlide() { goToHeroSlide(currentHeroSlide + 1); }
+    function prevHeroSlide() { goToHeroSlide(currentHeroSlide - 1); }
+
+    function handleCrewCentreClick(e) {
+      if (CREW_PORTAL_URL) return true;
+      if (e) e.preventDefault();
+      document.getElementById('pilot-signup-section')?.scrollIntoView({ behavior: 'smooth' });
+      return false;
+    }
+
+    function switchMainTab(tab) {
+      document.getElementById('panel-flight')?.classList.toggle('hidden', tab !== 'flight');
+      document.getElementById('panel-status')?.classList.toggle('hidden', tab === 'flight');
+      document.getElementById('tab-flight')?.classList.toggle('active', tab === 'flight');
+    }
+
+    function populateAirports() {
+      const originSel = document.getElementById('origin-select');
+      const destSel = document.getElementById('destination-select');
+      if (!originSel || !destSel) return;
+
+      const validOriginIcaos = new Set(SCHEDULE_FLIGHTS.map((f) => f.dep));
+      const validOrigins = Object.values(AIRPORTS)
+        .filter((a) => validOriginIcaos.has(a.icao))
+        .sort((a, b) => a.city.localeCompare(b.city));
+
+      originSel.innerHTML = validOrigins
+        .map((a) => `<option value="${a.code}">${a.city} (${a.code})</option>`)
+        .join('');
+
+      originSel.value = validOrigins.some((a) => a.code === 'YYZ') ? 'YYZ' : (validOrigins[0]?.code || '');
+      updateDestinationOptions('EGKK');
+    }
+
+    function updateDestinationOptions(preferredDestCode) {
+      const originSel = document.getElementById('origin-select');
+      const destSel = document.getElementById('destination-select');
+      if (!originSel || !destSel) return;
+
+      const selectedOrigin = AIRPORTS[originSel.value];
+      const currentDest = preferredDestCode || destSel.value;
+
+      const validDestIcaos = new Set(
+        SCHEDULE_FLIGHTS.filter((f) => selectedOrigin && f.dep === selectedOrigin.icao).map((f) => f.arr)
+      );
+
+      const validDestinations = Object.values(AIRPORTS)
+        .filter((a) => validDestIcaos.has(a.icao))
+        .sort((a, b) => a.city.localeCompare(b.city));
+
+      destSel.innerHTML = validDestinations
+        .map((a) => `<option value="${a.code}">${a.city} (${a.code})</option>`)
+        .join('');
+
+      if (validDestinations.some((a) => a.code === currentDest)) {
+        destSel.value = currentDest;
+      } else if (validDestinations.length > 0) {
+        destSel.value = validDestinations[0].code;
+      }
+    }
+
+    function setDefaultDates() {
+      const depInput = document.getElementById('departure-date');
+      const retInput = document.getElementById('return-date');
+      const tomorrow = new Date(Date.now() + 86400000);
+      const nextWeek = new Date(Date.now() + 8 * 86400000);
+      if (depInput && !depInput.value) depInput.value = tomorrow.toISOString().slice(0, 10);
+      if (retInput && !retInput.value) retInput.value = nextWeek.toISOString().slice(0, 10);
+    }
+
+    function toggleReturnDate() {
+      const wrapper = document.getElementById('return-date-wrapper');
+      const selected = document.querySelector('input[name="tripType"]:checked');
+      if (wrapper && selected) wrapper.classList.toggle('hidden', selected.value === 'oneway');
+    }
+
+    function swapAirports() {
+      const originSel = document.getElementById('origin-select');
+      const destSel = document.getElementById('destination-select');
+      if (!originSel || !destSel) return;
+      const prevOrigin = originSel.value;
+      const prevDest = destSel.value;
+      if ([...originSel.options].some((opt) => opt.value === prevDest)) {
+        originSel.value = prevDest;
+        updateDestinationOptions(prevOrigin);
+      }
+    }
+
+    function applyDealToSearch(fromCode, toCode) {
+      const originSel = document.getElementById('origin-select');
+      if (originSel && [...originSel.options].some((opt) => opt.value === fromCode)) {
+        originSel.value = fromCode;
+        updateDestinationOptions(toCode);
+      }
+      document.getElementById('search-section')?.scrollIntoView({ behavior: 'smooth' });
+      handleFlightSearch();
+    }
+
+    function handleFlightSearch(e) {
+      if (e) e.preventDefault();
+      const originCode = document.getElementById('origin-select')?.value || 'YYZ';
+      const destCode = document.getElementById('destination-select')?.value || 'LGW';
+      const depDate = document.getElementById('departure-date')?.value || new Date().toISOString().slice(0, 10);
+      const cabin = document.getElementById('cabin-select')?.value || 'Economy Class · 1 Pilot';
+      const promo = (document.getElementById('promo-code')?.value || '').trim().toUpperCase();
+
+      const resultsWrap = document.getElementById('flight-results');
+      const resultsList = document.getElementById('flight-results-list');
+      const heading = document.getElementById('results-heading');
+      const promoBadge = document.getElementById('promo-status-badge');
+      if (!resultsWrap || !resultsList) return;
+
+      const origAirport = AIRPORTS[originCode] || { code: originCode, icao: originCode, city: originCode };
+      const destAirport = AIRPORTS[destCode] || { code: destCode, icao: destCode, city: destCode };
+
+      const DAY_CODES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const DAY_LABELS = { SUN: 'Sun', MON: 'Mon', TUE: 'Tue', WED: 'Wed', THU: 'Thu', FRI: 'Fri', SAT: 'Sat' };
+      const parsedDate = new Date(`${depDate}T00:00:00Z`);
+      const selectedDayCode = Number.isNaN(parsedDate.getTime()) ? DAY_CODES[new Date().getUTCDay()] : DAY_CODES[parsedDate.getUTCDay()];
+
+      const getNextOperatingDate = (startDateStr, dayCodesSet) => {
+        const base = new Date(`${startDateStr}T00:00:00Z`);
+        if (Number.isNaN(base.getTime())) return { dateStr: startDateStr, dayCode: selectedDayCode, offsetDays: 0 };
+        for (let offset = 0; offset <= 14; offset += 1) {
+          const candidate = new Date(base.getTime() + offset * 86400000);
+          const code = DAY_CODES[candidate.getUTCDay()];
+          if (dayCodesSet.has(code)) {
+            return { dateStr: candidate.toISOString().slice(0, 10), dayCode: code, offsetDays: offset };
+          }
+        }
+        return { dateStr: startDateStr, dayCode: selectedDayCode, offsetDays: 0 };
+      };
+
+      const rawMatching = SCHEDULE_FLIGHTS.filter((f) => f.dep === origAirport.icao && f.arr === destAirport.icao);
+      const groupedMap = new Map();
+      rawMatching.forEach((f) => {
+        const key = `${f.flight}-${f.depTime}`;
+        if (!groupedMap.has(key)) groupedMap.set(key, { ...f, days: new Set([f.day]) });
+        else groupedMap.get(key).days.add(f.day);
+      });
+
+      let matching = Array.from(groupedMap.values());
+      if (matching.length === 0) {
+        matching = [{ flight: 'TS901', dep: origAirport.icao, depTime: '12:30', arr: destAirport.icao, arrTime: '15:45', equip: 'A21N', days: new Set(DAY_CODES) }];
+      }
+
+      const discount = promo === 'TSCWINTER' || promo === 'TSCSUMMER' ? 0.85 : 1;
+      if (promoBadge) promoBadge.textContent = discount < 1 ? `Promo ${promo} applied (15% off)` : '';
+      if (heading) heading.textContent = `${origAirport.city} (${origAirport.code}) → ${destAirport.city} (${destAirport.code}) · ${DAY_LABELS[selectedDayCode]} ${depDate}`;
+
+      resultsList.innerHTML = matching.map((f, idx) => {
+        const baseFare = cabin.startsWith('Club') ? 680 : 420 + idx * 25;
+        const finalFare = `v$${Math.round(baseFare * discount)}`;
+        const equipName = EQUIP_LABELS[f.equip] || f.equip;
+        const orderedDays = DAY_CODES.filter((d) => f.days.has(d));
+        const daysLabel = orderedDays.length === 7 ? 'Daily' : orderedDays.map((d) => DAY_LABELS[d]).join(', ');
+        const nextOp = getNextOperatingDate(depDate, f.days);
+        const operatesSelectedDay = nextOp.offsetDays === 0;
+        const effectiveDate = operatesSelectedDay ? depDate : nextOp.dateStr;
+        const scheduleBadge = operatesSelectedDay
+          ? `<span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Operates ${DAY_LABELS[selectedDayCode]}</span>`
+          : `<span class="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Next flight: ${DAY_LABELS[nextOp.dayCode]} ${nextOp.dateStr}</span>`;
+
+        return `
+          <div class="border border-slate-200 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-[#0B2239]">${f.flight}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-sky-100 text-[#0072CE] font-semibold">${equipName}</span>
+                ${scheduleBadge}
+              </div>
+              <p class="text-sm text-slate-700 mt-1">
+                ${origAirport.code} <strong>${f.depTime}</strong> &#8594; ${destAirport.code} <strong>${f.arrTime}</strong>
+                <span class="text-xs text-slate-500 ml-2">Days: <strong>${daysLabel}</strong> · ${cabin}</span>
+              </p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-4">
+              <span class="text-lg font-extrabold text-[#0072CE]">${finalFare}</span>
+              <button
+                type="button"
+                onclick="openCheckIn('${f.flight}', '${origAirport.code}', '${destAirport.code}', '${effectiveDate}', '${finalFare}', '${cabin}')"
+                class="px-4 py-2 rounded-full bg-[#168A1E] hover:bg-[#127318] text-white text-xs font-bold"
+              >
+                Select
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      resultsWrap.classList.remove('hidden');
+    }
+
+    function openCheckIn(flight, originCode, destCode, date, fare, cabin) {
+      pendingFlight = { flight, originCode, destCode, date, fare, cabin };
+      const summary = document.getElementById('selected-flight-summary');
+      if (summary) {
+        const origCity = AIRPORTS[originCode]?.city || originCode;
+        const destCity = AIRPORTS[destCode]?.city || destCode;
+        summary.innerHTML = `
+          <div class="font-bold text-[#0B2239]">${flight} · ${origCity} (${originCode}) &#8594; ${destCity} (${destCode})</div>
+          <div class="text-xs text-slate-600 mt-1">${date} · ${cabin} · Fare: <strong class="text-emerald-700">${fare}</strong></div>
+        `;
+      }
+      openModal('booking-modal');
+    }
+
+    function confirmBooking(e) {
+      e.preventDefault();
+      if (!pendingFlight) return;
+      const passenger = document.getElementById('passenger-name')?.value.trim() || 'Guest Pilot';
+      const isClub = (pendingFlight.cabin || '').startsWith('Club');
+      const row = isClub ? Math.floor(Math.random() * 3) + 1 : Math.floor(Math.random() * 21) + 10;
+      const col = ['A', 'C', 'D', 'F'][Math.floor(Math.random() * 4)];
+      selectedSeat = `${row}${col}`;
+      const pnr = 'TSC' + Math.random().toString(36).substring(2, 5).toUpperCase();
+      const booking = { ...pendingFlight, passenger, seat: selectedSeat, pnr };
+      const existing = loadBookings();
+      existing.unshift(booking);
+      saveBookings(existing.slice(0, 10));
+      closeModal('booking-modal');
+      showBoardingPass(booking);
+    }
+
+    function showBoardingPass(b) {
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('bp-flight-code', b.flight);
+      setText('bp-pnr', b.pnr);
+      setText('bp-origin-code', b.originCode);
+      setText('bp-origin-name', AIRPORTS[b.originCode]?.city || b.originCode);
+      setText('bp-dest-code', b.destCode);
+      setText('bp-dest-name', AIRPORTS[b.destCode]?.city || b.destCode);
+      setText('bp-passenger', b.passenger);
+      setText('bp-seat', b.seat);
+      setText('bp-date', b.date);
+      setText('bp-fare', b.fare);
+      document.getElementById('bp-print-notice')?.classList.add('hidden');
+      openModal('boarding-pass-modal');
+    }
+
+    function downloadBoardingPassPng() {
+      try {
+        const flight = document.getElementById('bp-flight-code')?.textContent?.trim() || 'TSC';
+        const pnr = document.getElementById('bp-pnr')?.textContent?.trim() || 'PNR';
+        const originCode = document.getElementById('bp-origin-code')?.textContent?.trim() || 'GLA';
+        const originName = document.getElementById('bp-origin-name')?.textContent?.trim() || 'Glasgow';
+        const destCode = document.getElementById('bp-dest-code')?.textContent?.trim() || 'YYZ';
+        const destName = document.getElementById('bp-dest-name')?.textContent?.trim() || 'Toronto';
+        const passenger = document.getElementById('bp-passenger')?.textContent?.trim() || 'Passenger';
+        const seat = document.getElementById('bp-seat')?.textContent?.trim() || '14A';
+        const date = document.getElementById('bp-date')?.textContent?.trim() || '';
+        const fare = document.getElementById('bp-fare')?.textContent?.trim() || '';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+        ctx.fillStyle = '#0B2239';
+        ctx.fillRect(16, 16, canvas.width - 32, 130);
+        ctx.fillStyle = '#7DD3FC';
+        ctx.font = '700 18px Inter, Arial, sans-serif';
+        ctx.fillText('TSC VIRTUAL BOARDING PASS', 56, 62);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 40px Inter, Arial, sans-serif';
+        ctx.fillText(flight, 56, 114);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '600 18px Inter, Arial, sans-serif';
+        ctx.fillText('PNR', canvas.width - 56, 64);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 28px Inter, Arial, sans-serif';
+        ctx.fillText(pnr, canvas.width - 56, 108);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#0B2239';
+        ctx.font = '800 68px Inter, Arial, sans-serif';
+        ctx.fillText(originCode, 56, 245);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 22px Inter, Arial, sans-serif';
+        ctx.fillText(originName, 56, 282);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '700 32px Inter, Arial, sans-serif';
+        ctx.fillText('✈', canvas.width / 2, 245);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0B2239';
+        ctx.font = '800 68px Inter, Arial, sans-serif';
+        ctx.fillText(destCode, canvas.width - 56, 245);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 22px Inter, Arial, sans-serif';
+        ctx.fillText(destName, canvas.width - 56, 282);
+        ctx.textAlign = 'left';
+
+        const cols = [
+          { label: 'PASSENGER', value: passenger, color: '#0B2239', x: 56 },
+          { label: 'SEAT', value: seat, color: '#0B2239', x: 430 },
+          { label: 'DATE', value: date, color: '#0B2239', x: 660 },
+          { label: 'FARE', value: fare, color: '#15803D', x: 930 }
+        ];
+        cols.forEach((c) => {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '600 18px Inter, Arial, sans-serif';
+          ctx.fillText(c.label, c.x, 385);
+          ctx.fillStyle = c.color;
+          ctx.font = '700 28px Inter, Arial, sans-serif';
+          ctx.fillText(c.value, c.x, 428);
+        });
+
+        const link = document.createElement('a');
+        link.download = `${flight}-${pnr}-boarding-pass.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        document.getElementById('bp-print-notice')?.classList.add('hidden');
+      } catch (err) {
+        document.getElementById('bp-print-notice')?.classList.remove('hidden');
+      }
+    }
+
+    function filterFleet(type) {
+      activeFleetFilter = type;
+      document.querySelectorAll('.fleet-filter-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-fleet-filter') === type;
+        btn.className = isActive
+          ? 'fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B2239] text-white'
+          : 'fleet-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100';
+      });
+      renderFleet();
+    }
+
+    function renderFleet() {
+      const grid = document.getElementById('fleet-grid');
+      if (!grid) return;
+      const grouped = {};
+      FLEET_AIRCRAFT.forEach((ac) => {
+        if (activeFleetFilter !== 'ALL' && ac.type !== activeFleetFilter) return;
+        if (!grouped[ac.type]) grouped[ac.type] = [];
+        grouped[ac.type].push(ac);
+      });
+      grid.innerHTML = Object.entries(grouped).map(([type, list]) => {
+        const meta = FLEET_META[type] || { role: 'Scheduled Network', range: '—' };
+        const tails = list
+          .map((ac) => `<span class="inline-block px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-xs font-sans font-semibold text-[#0B2239]" title="Cabin layout: ${ac.config}">${ac.reg}</span>`)
+          .join(' ');
+        return `
+          <div class="bg-white border border-slate-200 rounded-md p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-extrabold text-[#0B2239]">${type}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${meta.role} · Max Range ${meta.range}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-sky-50 text-[#0072CE] text-xs font-bold">${list.length} Airframes</span>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">${tails}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDealsEditor() {
+      const list = document.getElementById('deals-editor-list');
+      if (!list) return;
+      const deals = loadDeals();
+      list.innerHTML = deals.map((d, i) => `
+        <div class="grid grid-cols-4 gap-2 items-center border border-slate-200 rounded p-2.5">
+          <input data-deal-idx="${i}" data-deal-field="from" value="${d.from}" maxlength="3" class="border border-slate-300 rounded px-2 py-1 text-xs uppercase font-bold" />
+          <input data-deal-idx="${i}" data-deal-field="to" value="${d.to}" maxlength="3" class="border border-slate-300 rounded px-2 py-1 text-xs uppercase font-bold" />
+          <input data-deal-idx="${i}" data-deal-field="fare" value="${d.fare}" class="border border-slate-300 rounded px-2 py-1 text-xs" />
+          <input data-deal-idx="${i}" data-deal-field="month" value="${d.month}" class="border border-slate-300 rounded px-2 py-1 text-xs" />
+        </div>
+      `).join('');
+      openModal('deals-modal');
+    }
+
+    function saveHeroDeals() {
+      const deals = loadDeals();
+      document.querySelectorAll('[data-deal-idx]').forEach((input) => {
+        const idx = Number(input.getAttribute('data-deal-idx'));
+        const field = input.getAttribute('data-deal-field');
+        if (deals[idx] && field) {
+          deals[idx][field] = field === 'from' || field === 'to' ? input.value.trim().toUpperCase() : input.value.trim();
+        }
+      });
+      localStorage.setItem(STORAGE_KEYS.deals, JSON.stringify(deals));
+      renderHeroDeals();
+      closeModal('deals-modal');
+    }
+
+    function resetHeroDeals() {
+      localStorage.removeItem(STORAGE_KEYS.deals);
+      renderHeroDeals();
+      closeModal('deals-modal');
+    }
+
+    function renderHeroDeals() {
+      const grid = document.getElementById('hero-deals-grid');
+      if (!grid) return;
+      const deals = loadDeals();
+      grid.innerHTML = deals.map((deal) => {
+        const fromAirport = AIRPORTS[deal.from];
+        const toAirport = AIRPORTS[deal.to];
+        const fromLabel = fromAirport ? `${fromAirport.city} (${deal.from})` : deal.from;
+        const toLabel = toAirport ? `${toAirport.city} (${deal.to})` : deal.to;
+        return `
+          <button
+            type="button"
+            onclick="applyDealToSearch('${deal.from}', '${deal.to}')"
+            class="text-left bg-white/95 hover:bg-white rounded-md p-4 sm:p-5 shadow-md transition border border-white/70 flex flex-col justify-between min-h-[88px]"
+          >
+            <div class="flex items-start justify-between gap-2 text-sm sm:text-base font-extrabold text-[#0B2239] leading-snug">
+              <span>${fromLabel} &#8594; ${toLabel}</span>
+              <span class="text-[#0072CE] shrink-0">${deal.fare}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 mt-1.5 font-medium">${deal.month} · A321neo</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRadar() {
+      const DAY_CODES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const now = new Date();
+      const todayCode = DAY_CODES[now.getUTCDay()];
+      const selectedDayMode = document.getElementById('dispatch-day-filter')?.value || 'TODAY';
+      const targetDay = selectedDayMode === 'TODAY' ? todayCode : selectedDayMode;
+
+      const sourceFlights = selectedDayMode === 'ALL'
+        ? SCHEDULE_FLIGHTS
+        : SCHEDULE_FLIGHTS.filter((f) => f.day === targetDay);
+
+      const evaluated = sourceFlights.map((f) => ({
+        ...f,
+        depCode: Object.values(AIRPORTS).find((a) => a.icao === f.dep)?.code || f.dep,
+        arrCode: Object.values(AIRPORTS).find((a) => a.icao === f.arr)?.code || f.arr,
+        statusLabel: 'Scheduled',
+        badgeClass: 'bg-sky-50 text-[#0072CE]'
+      }));
+
+      const metaText = `Showing ${selectedDayMode === 'ALL' ? 'all' : targetDay} schedule (${evaluated.length} legs) · UTC ${now.toISOString().slice(11, 16)}Z`;
+      const statusClockLabel = document.getElementById('status-clock-label');
+      const boardMeta = document.getElementById('dispatch-board-meta');
+      if (statusClockLabel) statusClockLabel.textContent = metaText;
+      if (boardMeta) boardMeta.textContent = metaText;
+
+      const radarBody = document.getElementById('radar-table-body');
+      const radarSectionBody = document.getElementById('radar-section-body');
+      if (radarBody) {
+        radarBody.innerHTML = evaluated.slice(0, 12).map((r) => `
+          <tr>
+            <td class="py-2.5 px-4 font-bold text-[#0B2239]">${r.flight}</td>
+            <td class="py-2.5 px-4">${r.dep} &#8594; ${r.arr}</td>
+            <td class="py-2.5 px-4">${EQUIP_LABELS[r.equip] || r.equip}</td>
+            <td class="py-2.5 px-4">${r.depTime} local</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${r.badgeClass}">${r.statusLabel}</span></td>
+          </tr>
+        `).join('') || `<tr><td colspan="5" class="py-4 text-center text-slate-500">No scheduled flights for this filter.</td></tr>`;
+      }
+
+      if (radarSectionBody) {
+        radarSectionBody.innerHTML = evaluated.slice(0, 24).map((r) => {
+          const actionMarkup = PILOT_CENTRE_URL
+            ? `<a href="${PILOT_CENTRE_URL}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1 rounded bg-[#0072CE] text-white text-xs font-bold">Dispatch</a>`
+            : `<button type="button" disabled title="Pilot Centre URL not configured yet" class="px-3 py-1 rounded bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Dispatch</button>`;
+          return `
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#0B2239]">${r.flight}</td>
+              <td class="py-3 px-4">${r.depCode} &#8594; ${r.arrCode}</td>
+              <td class="py-3 px-4">${EQUIP_LABELS[r.equip] || r.equip}</td>
+              <td class="py-3 px-4">${r.depTime} – ${r.arrTime}</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${r.badgeClass}">${r.statusLabel}</span></td>
+              <td class="py-3 px-4 text-right">${actionMarkup}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAirlineNumbers() {
+      const fleetEl = document.getElementById('stat-fleet-count');
+      const fleetSeatsEl = document.getElementById('stat-fleet-seats');
+      const legsEl = document.getElementById('stat-weekly-legs');
+      if (fleetEl) fleetEl.textContent = String(FLEET_AIRCRAFT.length);
+      if (fleetSeatsEl) fleetSeatsEl.textContent = 'A330 & A321 families';
+      if (legsEl) legsEl.textContent = String(SCHEDULE_FLIGHTS.length);
+    }
+
+    function setDispatchStatusFilter(filter) {
+      activeDispatchStatusFilter = filter;
+      document.querySelectorAll('.dispatch-filter-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-dispatch-filter') === filter;
+        btn.className = isActive
+          ? 'dispatch-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B2239] text-white'
+          : 'dispatch-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-300 text-[#0B2239] hover:bg-slate-100';
+      });
+      renderRadar();
+    }
+
+    function submitJoinApplication(e) {
+      e.preventDefault();
+      document.getElementById('join-feedback')?.classList.remove('hidden');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[id$="-modal"]').forEach((modal) => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(modal.id);
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        populateAirports();
+        setDefaultDates();
+        toggleReturnDate();
+        updateAdminUI();
+        renderHeroDeals();
+        goToHeroSlide(0);
+        startHeroAutoplay();
+        renderFleet();
+        renderRadar();
+        renderAirlineNumbers();
+        renderBookings();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
